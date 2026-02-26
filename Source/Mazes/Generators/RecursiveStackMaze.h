@@ -1,32 +1,30 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+// Copyright (c) Raja Haris Nauman. All Rights Reserved.
+// Original implementation: Raja Haris Nauman
+// UE5.x compatibility updates and maintenance: Ebrahim Mottaghi Rezaei
+// https://www.linkedin.com/in/ebrahim-mr/
 
 #pragma once
 
 #include <stack>
-
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "RecursiveStackMaze.generated.h"
 
+class UHierarchicalInstancedStaticMeshComponent;
+
 UCLASS()
-class MAZES_API ARecursiveStackMaze : public AActor
-{
+class MAZES_API ARecursiveStackMaze : public AActor {
 	GENERATED_BODY()
-	
-public:	
+
+public:
 	// Sets default values for this actor's properties
 	ARecursiveStackMaze();
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Maze")
+	UFUNCTION( BlueprintCallable, CallInEditor, Category = "Maze" )
 	void GenerateMaze();
+
+	UFUNCTION( BlueprintCallable, CallInEditor, Category = "Maze" )
+	void ClearFloor();
 
 	void ClearStack();
 
@@ -34,19 +32,19 @@ public:
 
 protected:
 	// Instanced static mesh component for tiles
-	UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "Maze")
-	class UInstancedStaticMeshComponent* ISMTileComponent;
+	UPROPERTY( BlueprintReadOnly, VisibleDefaultsOnly, Category = "Maze" )
+	UHierarchicalInstancedStaticMeshComponent* FloorComponent;
 	// Instanced static mesh component for walls
-	UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "Maze")
-	UInstancedStaticMeshComponent* ISMWallComponent;
+	UPROPERTY( BlueprintReadOnly, VisibleDefaultsOnly, Category = "Maze" )
+	UHierarchicalInstancedStaticMeshComponent* WallsComponent;
 	// Width of maze
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (MinClamp = "5", UIMin = "5"))
+	UPROPERTY( BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (MinClamp = "5", UIMin = "5") )
 	int MaxWidth;
 	// Height of maze
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (MinClamp = "5", UIMin = "5"))
+	UPROPERTY( BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (MinClamp = "5", UIMin = "5") )
 	int MaxHeight;
 	// size of each cell
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (ClampMin = "10.0", UIMin = "10.0"))
+	UPROPERTY( BlueprintReadWrite, EditAnywhere, Category = "Maze", meta = (ClampMin = "10.0", UIMin = "10.0") )
 	float TileSize;
 
 	// Maze Array (later replace by a custom type)
@@ -58,14 +56,14 @@ protected:
 	// Stack for keeping history so we can backtrack
 	std::stack<std::pair<int, int>> HistoryStack;
 
+	void AddWallInstance(FTransform Transform, bool bWorldSpace = false);
+
 	// Determines which state the maze cell is in
-	enum
-	{
+	enum {
 		CELL_PATH_N = 0x01,
 		CELL_PATH_E = 0x02,
 		CELL_PATH_S = 0x04,
 		CELL_PATH_W = 0x08,
 		CELL_VISITED = 0x10,
 	};
-
 };
